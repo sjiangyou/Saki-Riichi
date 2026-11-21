@@ -7,11 +7,14 @@
 
 Wall::Wall(){
     wall = WALL_START;
+    currentTileIndex = 0;
+    shuffle();
 }
 
-std::array<std::string, 136> Wall::getWall(){
-    return wall;
-}
+// std::array<std::string, 136> Wall::getWall(){
+//     return wall;
+// }
+
 
 void Wall::shuffle(){
     std::srand(std::time(nullptr));
