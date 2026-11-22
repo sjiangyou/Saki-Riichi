@@ -1,17 +1,17 @@
 #ifndef HAND_H
 #define HAND_H
 
-#include <string>
 #include <array>
 #include <vector>
 
 #include "Wall.h"
 
 class Hand{
-    std::array<std::string, 13> hand = {};
-    std::string drawnTile;
-    std::vector<std::string> discardPond = {};
-    std::vector<std::string> melds = {};
+    std::array<int, 34> EMPTY_HAND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    std::array<int, 34> hand;
+    int drawnTile;
+    std::vector<int> discardPond;
+    std::vector<int> melds;
     bool isHandOpen = false;
     bool canChii = false;
     bool canPon = false;
@@ -23,9 +23,9 @@ class Hand{
 
 public:
     void setIsHandOpen(bool open);
-    std::array<std::string, 13>& getHand();
-    std::string getDrawnTile();
-    std::vector<std::string>& getDiscardPond();
+    std::array<int, 34>& getHand();
+    int getDrawnTile();
+    std::vector<int>& getDiscardPond();
     bool getIsHandOpen();
     bool getCanChii();
     bool getCanPon();
@@ -40,10 +40,9 @@ public:
     std::string printHand();
 
     void resetHand();
-    void draw(std::string tile);
-    void addToHand(std::string tile);
-    void arrangeHand();
-    std::string discard(int handIndex);
+    void draw(int tile);
+    void addToHand(int tile);
+    void discard(int handIndex);
     void drawHaipai(Wall& wall);
     void chii();
     void pon();
@@ -53,5 +52,7 @@ public:
     void ron();
     void tsumo();
 };
+
+std::string convertTileToString(int tile);
 
 #endif

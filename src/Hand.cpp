@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <array>
+#include <unordered_map>
 
 #include "Hand.h"
 #include "utils/Shanten.h"
@@ -9,15 +10,15 @@ void Hand::setIsHandOpen(bool open){
     isHandOpen = open;
 }
 
-std::array<std::string, 13>& Hand::getHand(){
+std::array<int, 34>& Hand::getHand(){
     return hand;
 }
 
-std::string Hand::getDrawnTile(){
+int Hand::getDrawnTile(){
     return drawnTile;
 }
 
-std::vector<std::string>& Hand::getDiscardPond(){
+std::vector<int>& Hand::getDiscardPond(){
     return discardPond;
 }
 
@@ -54,123 +55,78 @@ bool Hand::getCanTsumo(){
 }
 
 void Hand::setAllMeldFlags(bool overwriteChii, bool overwritePon, bool overwriteAnkan, bool overwriteDaiminkan, bool overwriteShouminkan){
-    for(int i = 0; i < 12; i++){
-        if(hand[i] != ""){
-            std::string tile1 = hand[i];
-            char suit1 = tile1.back();
-            int num1 = std::stoi(tile.substr(0, tile.size() - 1));
-            std::string tile2 = hand[i + 1];
-            char suit2 = tile2.back();
-            int num2 = std::stoi(tile2.substr(0, tile2.size() - 1));
-            if(suit1 != suit2){
-                continue;
-            }
-            canChii = (num1 + 1 == num2) && !overwriteChii;
-            if(num1 == num2){
-                canPon = !overwritePon;
-                if(i + 2 < 13 && hand[i + 2] == tile1){
-                    canAnkan = !overwriteAnkan;
-                    canDaiminkan = !overwriteDaiminkan;
-                }
-            }
-        }
-    }
-    for(int j = 0; j < melds.size(); j++){
-        std::string meld = melds[j];
-        if(meld.size() == 3 && meld[0] == meld[1]){
-            canShouminkan = !overwriteShouminkan;
-        }
-    }
+    // TODO: Placeholder
+    canChii = !overwriteChii;
+    canPon = !overwritePon;
+    canAnkan = !overwriteAnkan;
+    canDaiminkan = !overwriteDaiminkan;
+    canShouminkan = !overwriteShouminkan;
 }
 
+
 void Hand::setWinningFlags(bool overwriteRon, bool overwriteTsumo){
-    if(!tenpai13(hand, drawnTile)){
-        canRon = false;
-        canTsumo = false;
-        return;
-    }
+    // TODO: Placeholder
     canRon = !overwriteRon;
     canTsumo = !overwriteTsumo;
 }
 
+std::string convertTileToString(int tile){
+    std::unordered_map<int, std::string> tileMap = {
+        {0, "1m"}, {1, "2m"}, {2, "3m"}, {3, "4m"}, {4, "5m"}, {5, "6m"}, {6, "7m"}, {7, "8m"}, {8, "9m"},
+        {9, "1p"}, {10, "2p"}, {11, "3p"}, {12, "4p"}, {13, "5p"}, {14, "6p"}, {15, "7p"}, {16, "8p"}, {17, "9p"},
+        {18, "1s"}, {19, "2s"}, {20, "3s"}, {21, "4s"}, {22, "5s"}, {23, "6s"}, {24, "7s"}, {25, "8s"}, {26, "9s"},
+        {27, "E"}, {28, "S"}, {29, "W"}, {30, "N"},
+        {31, "Wh"}, {32, "G"}, {33, "R"}
+    };
+
+    if(tileMap.find(tile) != tileMap.end()){
+        return tileMap[tile];
+    } else {
+        std::cerr << "Invalid tile: " << tile << std::endl;
+        return ""; // Return empty string for invalid tiles
+    }
+}
 
 std::string Hand::printHand(){
-    std::string handString = "";
-    for(int i = 0; i < 13; i++){
-        if(hand[i] != ""){
-            handString += hand[i] + " ";
+    std::string handString = "[ ";
+    for(int i = 0; i < 34; i++){
+        for(int j = 0; j < hand[i]; j++){
+            handString += convertTileToString(i) + " ";
         }
     }
+    handString += "]";
+    handString += " " + convertTileToString(drawnTile);
     return handString;
 }
 
 
 void Hand::resetHand(){
-    hand = {};
-    drawnTile = "";
+    hand = EMPTY_HAND;
+    drawnTile = -1;
     discardPond.clear();
+    melds.clear();
 }
 
-void Hand::draw(std::string tile){
+void Hand::draw(int tile){
     drawnTile = tile;
 }
 
-void Hand::addToHand(std::string tile){
-    for(int i = 0; i < 13; i++){
-        if(hand[i] == ""){
-            hand[i] = tile;
-            break;
-        }
-    }
+void Hand::addToHand(int tile){
+    hand[tile]++;
 }
 
-void Hand::arrangeHand(){
-    std::string suitOrder = "mpsz";
-    std::array<std::string, 13> arrangedHand = {};
-    int index = 0;
-    for(char suit : suitOrder){
-        for(int num = 1; num <= 9; num++){
-            if(suit == 'z' && num > 7){
-                break;
-            }
-            std::string tile = std::to_string(num) + suit;
-            for(int i = 0; i < 13; i++){
-                if(hand[i] == tile){
-                    arrangedHand[index] = tile;
-                    index++;
-                }
-            }
-        }
+void Hand::discard(int tile){
+    hand[tile]--;
+    if(hand[tile] < 0){
+        throw std::runtime_error("Cannot discard a tile that is not in the hand."); // Here for if I'm stupid
     }
-    hand = arrangedHand;
-}
-
-std::string Hand::discard(int handIndex){
-    std::string discardedTile;
-    // Tsumogiri
-    if(handIndex == 13){
-        discardedTile = drawnTile;
-        drawnTile = "";
-        return discardedTile;
-    }
-    // Tedashi
-    discardedTile = hand[handIndex];
-    hand[handIndex] = "";
-    addToHand(drawnTile);
-    arrangeHand();
-    drawnTile = "";
-    return discardedTile;
 }
 
 void Hand::drawHaipai(Wall& wall){
     resetHand();
 
     for(int i = 0; i < 13; i++){
-        std::string tile = wall.drawTile();
+        int tile = wall.drawTile();
         addToHand(tile);
     }
-
-    arrangeHand();
-
-    std::cout << "Initial Hand: " << printHand() << std::endl;
 }

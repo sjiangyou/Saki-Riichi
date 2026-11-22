@@ -1,4 +1,3 @@
-#include <string>
 #include <array>
 #include <cstdlib>
 #include <ctime>
@@ -21,17 +20,17 @@ void Wall::shuffle(){
 
     for(int i = 0; i < 136; i++){
         int r = std::rand() % 136;
-        std::string temp = wall[i];
+        int temp = wall[i];
         wall[i] = wall[r];
         wall[r] = temp;
     }
 }
 
-std::string Wall::drawTile(){
+int Wall::drawTile(){
     if(currentTileIndex >= 136){
-        return "No more tiles in the wall";
+        return -1; // Wall is empty
     }
-    std::string tile = wall[currentTileIndex];
+    int tile = wall[currentTileIndex];
     currentTileIndex++;
     return tile;
 }
