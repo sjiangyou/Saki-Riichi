@@ -11,7 +11,15 @@ class Hand{
     std::array<std::string, 13> hand = {};
     std::string drawnTile;
     std::vector<std::string> discardPond = {};
+    std::vector<std::string> melds = {};
     bool isHandOpen = false;
+    bool canChii = false;
+    bool canPon = false;
+    bool canAnkan = false;
+    bool canDaiminkan = false;
+    bool canShouminkan = false;
+    bool canRon = false;
+    bool canTsumo = false;
 
 public:
     void setIsHandOpen(bool open);
@@ -19,6 +27,15 @@ public:
     std::string getDrawnTile();
     std::vector<std::string>& getDiscardPond();
     bool getIsHandOpen();
+    bool getCanChii();
+    bool getCanPon();
+    bool getCanAnkan();
+    bool getCanDaiminkan();
+    bool getCanShouminkan();
+    bool getCanRon();
+    bool getCanTsumo();
+    void setAllMeldFlags(bool overwriteChii, bool overwritePon, bool overwriteAnkan, bool overwriteDaiminkan, bool overwriteShouminkan);
+    void setWinningFlags(bool overwriteRon, bool overwriteTsumo);
 
     std::string printHand();
 
@@ -28,6 +45,13 @@ public:
     void arrangeHand();
     std::string discard(int handIndex);
     void drawHaipai(Wall& wall);
+    void chii();
+    void pon();
+    void ankan();
+    void daiminkan();
+    void shouminkan();
+    void ron();
+    void tsumo();
 };
 
 #endif
