@@ -3,7 +3,10 @@
 
 #include <string>
 #include <array>
+#include <vector>
 
-int tenpai13(std::array<std::string, 13> hand, std::string drawnTile);
+bool tenpai(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> melds);
+int shanten(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> melds);
+bool furiten(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> discardPond);
 
 #endif

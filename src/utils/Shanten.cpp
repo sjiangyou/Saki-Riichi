@@ -5,7 +5,11 @@
 
 #include "Shanten.h"
 
-int tenpai13(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> melds){
+bool tenpai(std::array<int, 34> hand, std::string drawnTile, std::vector<int> melds){
+    return shanten(hand, drawnTile, melds) == 0;
+}
+
+int shanten(std::array<std::string, 13> hand, std::string drawnTile, std::vector<int> melds){
     bool isOpen = !melds.empty();
     return 6;
 }
@@ -46,4 +50,13 @@ int normalShanten(std::array<std::string, 13>, std::string drawnTile, std::vecto
     int shanten = 8;
     shanten -= melds.size() * 2;
 
+}
+
+bool furiten(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> discardPond){
+    for(int i = 0; i < discardPond.size(); i++){
+        if(discardPond[i] == drawnTile){
+            return true;
+        }
+    }
+    return false;
 }
