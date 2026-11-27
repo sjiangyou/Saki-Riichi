@@ -54,13 +54,59 @@ bool Hand::getCanTsumo(){
     return canTsumo;
 }
 
+bool Hand::setCanChii(){
+    for(int suit = 0; suit < 3; suit++){
+        for(int num = 0; num < 8; num++){
+            tile = 9 * suit + num;
+            if(hand[tile] - melded[tile] && hand[tile + 1] - melded[tile + 1]){
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool Hand::setCanPon(){
+    for(int tile = 0; tile < 34; tile++){
+        if(hand[tile] - melded[tile] >= 2){
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Hand::setCanAnkan(){
+    for(int tile = 0; tile < 34; tile++){
+        if(hand[tile] - melded[tile] >= 3){
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Hand::setCanDaiminkan(){
+    for(int tile == 0; tile < 34; tile++){
+        if(hand[tile] - melded[tile] == 3){
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Hand::setCanShouminkan(){
+    for(int meld = 0; meld < melds.size(); meld++){
+        if(melds[meld].getCanShouminkan()){
+            return true;
+        }
+    }
+}
+
 void Hand::setAllMeldFlags(bool overwriteChii, bool overwritePon, bool overwriteAnkan, bool overwriteDaiminkan, bool overwriteShouminkan){
-    // TODO: Placeholder
-    canChii = !overwriteChii;
-    canPon = !overwritePon;
-    canAnkan = !overwriteAnkan;
-    canDaiminkan = !overwriteDaiminkan;
-    canShouminkan = !overwriteShouminkan;
+    canChii = !overwriteChii && setCanChii();
+    canPon = !overwritePon && setCanPon();
+    canAnkan = !overwriteAnkan && setCanAnkan();
+    canDaiminkan = !overwriteDaiminkan && setCanDaiminkan();
+    canShouminkan = !overwriteShouminkan && setCanShouminkan();
 }
 
 

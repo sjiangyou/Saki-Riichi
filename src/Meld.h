@@ -1,15 +1,17 @@
 #ifndef MELD_H
 #define MELD_H
 
+#include <unordered_set>
+
 class Meld{
-    std::vector<int> meldTiles;
+    std::unordered_set<int> meldTiles;
     bool canShouminkan;
     int calledTile;
     int addedTile;
 
 public:
-    Meld(std::vector<int> tiles, bool shouminkan, int called);
-    std::vector<int>& getMeldTiles();
+    Meld(std::unordered_set<int> tiles, bool shouminkan, int called);
+    std::unordered_set<int>& getMeldTiles();
     bool getCanShouminkan();
     int getCalledTile();
     int getAddedTile();

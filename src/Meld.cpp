@@ -1,8 +1,26 @@
+#include <unordered_set>
+
 #include "Meld.h"
 
-Meld::Meld(std::vector<int> tiles, bool shouminkan, int called)  {
+Meld::Meld(std::unordered_set<int> tiles, bool shouminkan, int called)  {
     meldTiles = tiles;
     canShouminkan = shouminkan;
     calledTile = called;
     addedTile = -1;
+}
+
+std::unordered_set<int>& Meld::getMeldTiles(){
+    return meldTiles;
+}
+
+bool Meld::getCanShouminkan(){
+    return canShouminkan;
+}
+
+int Meld::getCalledTile(){
+    return calledTile;
+}
+
+int Meld::getAddedTile(){
+    return addedTile;
 }

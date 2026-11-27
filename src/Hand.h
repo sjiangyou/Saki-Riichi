@@ -5,13 +5,15 @@
 #include <vector>
 
 #include "Wall.h"
+#include "Meld.h"
 
 class Hand{
     std::array<int, 34> EMPTY_HAND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     std::array<int, 34> hand;
     int drawnTile;
+    std::array<int, 34> melded;
+    std::vector<Meld> melds;
     std::vector<int> discardPond;
-    std::vector<int> melds;
     bool isHandOpen = false;
     bool canChii = false;
     bool canPon = false;
