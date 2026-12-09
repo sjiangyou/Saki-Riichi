@@ -15,6 +15,7 @@ public:
     bool getCanShouminkan();
     int getCalledTile();
     int getAddedTile();
+    void addTile(int tile);
 };
 
 #endif

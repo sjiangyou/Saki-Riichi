@@ -112,8 +112,10 @@ void Hand::setAllMeldFlags(bool overwriteChii, bool overwritePon, bool overwrite
 
 void Hand::setWinningFlags(bool overwriteRon, bool overwriteTsumo){
     // TODO: Placeholder
-    canRon = !overwriteRon;
-    canTsumo = !overwriteTsumo;
+    bool isTenpai = tenpai(hand, convertTileToString(drawnTile), melds);
+    bool isFuriten
+    canRon = !overwriteRon && isTenpai;
+    canTsumo = !overwriteTsumo && isTenpai;
 }
 
 std::string convertTileToString(int tile){
@@ -166,6 +168,8 @@ void Hand::discard(int tile){
     if(hand[tile] < 0){
         throw std::runtime_error("Cannot discard a tile that is not in the hand."); // Here for if I'm stupid
     }
+    discardPond.push_back(tile);
+    drawnTile = -1;
 }
 
 void Hand::drawHaipai(Wall& wall){

@@ -24,3 +24,8 @@ int Meld::getCalledTile(){
 int Meld::getAddedTile(){
     return addedTile;
 }
+
+void Meld::addTile(int tile){
+    meldTiles.insert(tile);
+    addedTile = tile;
+}

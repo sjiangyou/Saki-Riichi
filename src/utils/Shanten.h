@@ -1,12 +1,11 @@
 #ifndef SHANTEN_H
 #define SHANTEN_H
 
-#include <string>
 #include <array>
 #include <vector>
 
-bool tenpai(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> melds);
-int shanten(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> melds);
-bool furiten(std::array<std::string, 13> hand, std::string drawnTile, std::vector<std::string> discardPond);
+int shanten(std::array<int, 34> hand, std::array<int, 34> melded, int numMelds);
+bool tenpai(std::array<int, 34> hand, std::array<int, 34> melded, int numMelds);
+bool furiten(std::array<int, 34> hand, std::array<int, 34> melded, int numMelds, std::vector<int> discardPond);
 
 #endif

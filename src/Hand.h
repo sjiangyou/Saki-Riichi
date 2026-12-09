@@ -10,7 +10,7 @@
 class Hand{
     std::array<int, 34> EMPTY_HAND = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     std::array<int, 34> hand;
-    int drawnTile;
+    int drawnTile = -1;
     std::array<int, 34> melded;
     std::vector<Meld> melds;
     std::vector<int> discardPond;
