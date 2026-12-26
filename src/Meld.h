@@ -11,5 +11,6 @@ namespace riichi {
         std::optional<int> sourcePlayer;
         std::optional<TileId> calledTile;
         bool furitenExempt = false;
+        bool addedKan = false;
     };
 } // namespace riichi

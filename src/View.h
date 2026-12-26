@@ -10,6 +10,8 @@ namespace riichi {
         std::optional<TileFace> face;
         bool faceDown = false;
         std::optional<int> closedChiiSourceOffset = std::nullopt;
+        bool riichiDeclaration = false;
+        std::optional<bool> tsumogiri = std::nullopt;
     };
     struct MeldView {
         MeldKind kind;
@@ -18,10 +20,12 @@ namespace riichi {
         std::optional<int> sourcePlayer;
         std::optional<int> sourceOffset;
         std::optional<size_t> calledIndex;
+        bool addedKan = false;
     };
     struct SeatView {
         int score;
         bool riichi;
+        std::optional<bool> furiten;
         bool tenpaiDeclared = false;
         std::optional<int> saeTarget;
         bool deadHand;
@@ -42,6 +46,7 @@ namespace riichi {
         std::optional<TileFace> tile;
         bool awaitingYourResponse;
         std::vector<TileFace> offeredTiles;
+        bool pendingRiichi = false;
     };
     struct ChoiceView {
         TimingPoint point;

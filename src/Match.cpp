@@ -254,6 +254,7 @@ namespace riichi {
         }
         MatchView view{riichi::viewFor(game_.state(), viewer), cardPhase_,
                        {}, {}, {}, {}, {}, {}, {}, false, false};
+        view.game.seats[viewer].furiten = game_.isFuriten(viewer);
         if (rules_.mode != GameMode::Saki) {
             return view;
         }
@@ -608,6 +609,10 @@ namespace riichi {
                 finish();
                 return;
             }
+            if (rules_.pauseBetweenHands) {
+                pendingAdvance_ = advance;
+                return;
+            }
             startNextHand(advance);
             return;
         }
@@ -651,5 +656,13 @@ namespace riichi {
         } else {
             prepareBorrow();
         }
+    }
+
+    void Match::advanceAfterHand() {
+        if (!awaitingAdvance() || game_.state().phase != Phase::Ended) {
+            throw std::logic_error("No hand is waiting to advance");
+        }
+        startNextHand(*pendingAdvance_);
+        pendingAdvance_.reset();
     }
 } // namespace riichi

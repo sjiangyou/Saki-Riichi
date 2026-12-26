@@ -9,6 +9,7 @@ namespace riichi {
         bool claimed = false;
         bool uncallable = false;
         bool nagashiExempt = false;
+        bool riichiDeclaration = false;
     };
     struct Player {
         std::string name;

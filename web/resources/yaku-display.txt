@@ -1,0 +1,54 @@
+Riichi: 立直
+Ippatsu: 一発
+Menzenchin Tsumo: 門前清自摸和
+Pinfu: 平和
+Iipeikou: 一盃口
+Haitei Raoyue: 海底摸月
+Houtei Raoyui: 河底撈魚
+Rinshan Kaihou: 嶺上開花
+Chankan: 槍槓
+Tanyao: 断么九
+Seat Wind: 役牌（自風）
+Round Wind: 役牌（場風）
+East: 東
+South: 南
+West: 西
+North: 北
+White Dragon: 役牌（白）
+Green Dragon: 役牌（發）
+Red Dragon: 役牌（中）
+Double Riichi: 二重立直
+Chanta: 混全帯么九
+Sanshoku Doujun: 三色同順
+Ittsu: 一気通貫
+Toitoi: 対々和
+Sanankou: 三暗刻
+Sanshoku Doukou: 三色同刻
+Sankantsu: 三槓子
+Chiitoitsu: 七対子
+Honroutou: 混老頭
+Shousangen: 小三元
+Honitsu: 混一色
+Junchan: 純全帯么九
+Ryanpeikou: 二盃口
+Chinitsu: 清一色
+Renhou: 人和
+Nagashi Mangan: 流し満貫
+Kokushi Musou: 国士無双
+Daisangen: 大三元
+Suuankou: 四暗刻
+Shousuushii: 小四喜
+Daisuushii: 大四喜
+Tsuuiisou: 字一色
+Ryuuiisou: 緑一色
+Chinroutou: 清老頭
+Chuuren Poutou: 九蓮宝燈
+Suukantsu: 四槓子
+Tenhou: 天和
+Chiihou: 地和
+Shiisuupuutaa: 十四不塔
+Shiiaru Raotai: 十二落抬
+Uumensai: 五門斉
+Dora: ドラ
+Ura dora: 裏ドラ
+Aka dora: 赤ドラ

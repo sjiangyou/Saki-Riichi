@@ -17,6 +17,7 @@ namespace riichi {
         std::array<int, 4> uma{};
         int oka = 0;
         GameMode mode = GameMode::Ordinary;
+        bool pauseBetweenHands = false;
     };
 
     struct MatchStanding {
@@ -109,6 +110,10 @@ namespace riichi {
         bool finished() const {
             return finished_;
         }
+        bool awaitingAdvance() const {
+            return rules_.pauseBetweenHands && pendingAdvance_.has_value() &&
+                   rules_.mode == GameMode::Ordinary;
+        }
         const std::vector<RoundSettlement>& settlements() const {
             return settlements_;
         }
@@ -141,5 +146,6 @@ namespace riichi {
         void chooseBorrowedCard(int player, CardId card);
         void decideMulligan(int player, bool mulligan);
         void apply(Command command);
+        void advanceAfterHand();
     };
 } // namespace riichi

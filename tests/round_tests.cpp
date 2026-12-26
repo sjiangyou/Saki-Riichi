@@ -749,6 +749,10 @@ int main() {
               (std::array<bool, 4>{true, false, false, false}));
         check(exhaustive.state().drawOutcome->structuralTenpai ==
               (std::array<bool, 4>{true, false, false, false}));
+        check(exhaustive.state().drawOutcome->shownWaits[0] == std::vector<int>{31});
+        for (int player = 1; player < 4; ++player) {
+            check(exhaustive.state().drawOutcome->shownWaits[player].empty());
+        }
 
         Game declinedTenpai(finalDiscardState);
         int lastSource = declinedTenpai.state().reaction->discarder;
@@ -764,6 +768,7 @@ int main() {
         check(declinedTenpai.state().phase == Phase::Ended);
         check(declinedTenpai.state().drawOutcome->structuralTenpai[0]);
         check(!declinedTenpai.state().drawOutcome->tenpai[0]);
+        check(declinedTenpai.state().drawOutcome->shownWaits[0].empty());
         check(declinedTenpai.state().drawOutcome->payments.empty());
         check(decideMatchAdvance(MatchRules{}, declinedTenpai.state()).nextDealer == 1);
         check(!viewFor(declinedTenpai.state(), 1).seats[0].hand.front().face);
@@ -775,6 +780,7 @@ int main() {
         passWindow(riichiReveal);
         check(riichiReveal.state().phase == Phase::Ended);
         check(riichiReveal.state().drawOutcome->tenpai[0]);
+        check(riichiReveal.state().drawOutcome->shownWaits[0] == std::vector<int>{31});
         check(riichiReveal.state().visibility.handRevealTo[0] == 0x0f);
 
         GameState invalidRiichiState = finalDiscardState;
@@ -797,6 +803,8 @@ int main() {
         passWindow(twoReady);
         check(twoReady.state().drawOutcome->tenpai ==
               (std::array<bool, 4>{true, true, false, false}));
+        check(twoReady.state().drawOutcome->shownWaits[0] == std::vector<int>{31});
+        check(twoReady.state().drawOutcome->shownWaits[1] == std::vector<int>{31});
         check(twoReady.state().players[0].score == 26500);
         check(twoReady.state().players[1].score == 26500);
         Game privateDeclarations(twoReadyFinalDiscard);

@@ -2,8 +2,8 @@
 # Saki engine foundation
 
 See [ROADMAP.md](ROADMAP.md) for the agreed development direction, milestones,
-current status, and open decisions. Saki abilities will be validated locally
-before building the web client.
+current status, and open decisions. The first browser slice runs ordinary
+matches on localhost; Saki abilities remain local to the CLI.
 
 Build and check with CMake 3.20+ and a C++20 compiler:
 
@@ -46,6 +46,119 @@ discard using semicolon-separated scoring names, then chooses from her public
 reserve before each draw. Nanami's retired card is not dealt.
 The CLI handles all four seats locally, so it cannot keep one player's cards
 private from someone watching the shared terminal.
+
+## Local browser match
+
+On Linux, build the C++ server and the React client, then start the server from
+the repository root:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --target SakiServer
+cd web && npm ci && npm run build && cd ..
+./build/SakiServer
+```
+
+Open `http://localhost:8080/` in four separate browser tabs. Each player enters
+a shown name and the same short table code. The first player creates the table;
+the other three join it. Once four have joined, the first player starts the
+ordinary match. The server shuffles seat placement at that point, so joining
+order does not assign East, South, West, or North. Different table codes create
+independent matches. If the port is occupied, start the server with
+`--port=8081` and open that port instead. The server selects its own match seed.
+It binds only to the local machine; other computers cannot connect in this slice.
+
+The table shows each player's score, pond, melds, dora indicators,
+and the current decision. The center shows the round, kyoku, honba, live-wall
+count, and Riichi pot. Each pond displays six discards per row. Pond tiles
+discarded from the hand (tedashi) stay at full brightness; discards of the
+drawn tile (tsumogiri) appear slightly darker. Tooltips and screen reader
+labels name the discard type, including on sideways Riichi tiles. Compact
+decision buttons wrap inside the center of the felt, alongside the live-wall
+count, dora indicators, and Riichi pot. Indicator tiles are labeled as such;
+their tooltips name the tile each indicator makes dora. During play, the
+previous-hand panel is omitted; hand results and final standings use a separate
+screen. Click a tile in your hand to discard it;
+other actions appear in the center. The supplied images in `web/resources/tiles` are
+used for tile faces, red fives, and hidden tiles. Melds arrange those images as
+shown by the templates in `web/resources/calls`, with a sideways called tile and
+a stacked tile for shouminkan; the supplied riichi stick appears at a declared
+player's seat. Melds sit beside the pond, so showing one does not resize the
+felt. Call-option labels list consumed tiles in numerical order.
+Equivalent calls that consume different physical copies of the same tile faces
+appear once. Red-five and normal-five choices remain separate and are labeled.
+Equivalent ordinary ankan offers appear once. Your own active Furiten is shown
+at your seat; another player's Furiten status is not sent to your browser.
+Your concealed tiles sort by suit, rank, and honors, with the drawn tile kept
+apart on the right.
+During your discard turn, choose **Declare Riichi** before discarding, then click
+one of the highlighted eligible tiles. When no Riichi discard is available, the
+disabled control explains the known reason or reports that the server offered
+none. A normal tile click discards without declaring Riichi.
+Hover over or keyboard-focus a legal discard to preview its structural waits
+when that discard leaves you in tenpai. Each wait shows tile art and the number
+of copies unseen from your view, counting your hand, visible discards and melds,
+and dora indicators. Opponents' concealed tiles are unknown, so this is not the
+actual live-wall count. A wait may show **No Yaku** if that particular tile has
+no guaranteed yaku on an ordinary Ron; **Furiten** appears on every wait if the
+resulting hand is furiten. While selecting Riichi, the preview counts Riichi as
+a yaku. Zero-unseen waits remain displayed. The preview is private to your seat.
+While players react to a Riichi declaration tile, every browser shows a
+prominent announcement naming the declarer. That tile is sideways and marked
+at the declarer's pond before anyone decides whether to call or Ron. It stays
+sideways while it remains in the pond after the declaration is accepted. The
+Riichi stick and 1,000-point deposit appear once the reaction resolves and
+the declaration is accepted.
+The client polls for updates. The server derives
+the acting seat from a private player token, sends that seat's projected view and action list,
+and rejects stale or repeated commands. Pass-only reaction responses are applied
+by the server without showing an action. The server also draws automatically when Draw Tile is the only available
+action, including at the start of a hand. The browser remembers the player's
+private token for reconnects. Leaving or reloading does not release the seat;
+the same browser can rejoin using its saved name and table code. Another browser
+cannot claim that name without the token. Tables and tokens last until the
+server process stops, and a started or completed table code cannot be reused
+until restart. Choices with multiple legal actions require the player unless
+one of that player's automatic action settings applies. This slice has no
+reaction deadline or general automatic play on disconnect.
+The match is lost when the server process stops. LAN access and Saki mode are
+later slices.
+
+The **Auto-win** and **Auto-decline calls** buttons are available above the
+table and on the hand-result screen. Both start off. Auto-win immediately
+declares a legal Tsumo or Ron. Auto-decline calls automatically passes on Chii,
+Pon, and open Kan reaction opportunities; a legal Ron remains a manual choice
+when Auto-win is off. Self-declared Kans remain manual. If both settings are
+on, a legal win takes priority. Settings belong to the player at that table
+and both reset to off when that player loads, reloads, or rejoins the table,
+or when all four players confirm a result and the next hand starts. Regular
+state polling does not reset them. Turning on a setting applies it to an already open
+decision window.
+
+After every win, exhaustive draw, or abortive draw, all four browsers show a
+hand result before play continues. A win shows each winner's revealed tiles,
+winning tile, ron or tsumo source, yaku, han, fu, dora, payments, and updated
+scores. Scored yaku show English and Japanese names from
+`web/resources/yaku-display.txt`; a name without a verified Japanese form stays
+in English. Normal dora, ura dora, and aka dora each have their own labeled
+han row, including when their count is zero. A draw shows its reason, tenpai
+status when applicable, transfers, and scores. Each player clicks
+**Confirm result**; the next hand starts only after
+all four confirm. The screen shows who is still waiting. Reloading or leaving
+and rejoining keeps that player's confirmation. There is no timeout. The final
+hand shows the result and final standings without a confirmation step.
+Before an exhaustive draw result, non-Riichi players in tenpai choose whether
+to show their hand or count as noten; Riichi hands are shown automatically.
+The result displays each shown tenpai hand, its melds, and its wait tiles below
+the hand. A declined hand and its waits remain hidden.
+On a win, the result screen also shows the active dora indicator tiles and any
+revealed ura dora indicator tiles in separate labeled rows. Hovering an
+indicator names the tile it makes dora; an ura row with no revealed indicators
+is labeled accordingly. Ura indicators remain hidden before a qualifying win.
+
+Run `cd web && npm test && npm run build` to check the asset mapping, hand
+ordering, call layouts, and client bundle. The C++ test suite includes a
+four-seat localhost match, table isolation, and call presentation metadata.
 
 `--saki=off` is the ordinary rule boundary. The match and each hand carry an
 explicit mode. Ordinary games reject Saki cards, choice and action policies,
@@ -102,7 +215,8 @@ Ordinary winning hands become visible when the hand ends. A nonwinner's hand
 can be shown through an explicit visibility effect or a tenpai declaration at
 exhaustive draw. `Match::lastCompletedHand()` retains the concluded state so a
 view of that hand remains available after the next hand starts. The view API is
-read-only; commands and network authentication require a separate protocol.
+read-only; the localhost server adds a seat-code command protocol for ordinary
+mode.
 
 ## Extension contracts
 
@@ -294,7 +408,7 @@ special modes. The controller always restricts consumed tiles to distinct tiles
 actually held by the caller. `legalReactions(player)` lists valid choices for a
 pending player and applies action-policy vetoes. This is an internal server API,
 not a public view: pending responses and the full game state must not be exposed
-to other players by a future web server. Policy methods must be deterministic
+to other players by the web server. Policy methods must be deterministic
 and side-effect-free. Tests exercise normal priority, reversed response order,
 a custom priority override, invalid/duplicate responses, all-pass progression,
 last-discard restrictions, meld transfers, and conservation of physical tiles.

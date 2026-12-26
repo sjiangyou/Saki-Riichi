@@ -28,8 +28,33 @@ endif()
 add_executable(Saki src/Saki.cpp)
 target_link_libraries(Saki PRIVATE riichi_core)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_executable(SakiServer
+        src/server/LocalServer.cpp
+        src/server/LocalProtocol.cpp
+    )
+    target_link_libraries(SakiServer PRIVATE riichi_core)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(SakiServer PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(TARGET SakiServer)
+        add_executable(local_protocol_tests
+            tests/local_protocol_tests.cpp
+            src/server/LocalProtocol.cpp)
+        target_link_libraries(local_protocol_tests PRIVATE riichi_core)
+        add_test(NAME local_protocol_tests COMMAND local_protocol_tests)
+    endif()
+    if(TARGET SakiServer AND Python3_Interpreter_FOUND)
+        add_test(NAME local_server_tests
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/local_server_tests.py
+                    $<TARGET_FILE:SakiServer>)
+        set_tests_properties(local_server_tests PROPERTIES TIMEOUT 240)
+    endif()
     add_executable(awai_ryuuka_tests tests/awai_ryuuka_tests.cpp)
     target_link_libraries(awai_ryuuka_tests PRIVATE riichi_core)
     add_test(NAME awai_ryuuka_tests COMMAND awai_ryuuka_tests)

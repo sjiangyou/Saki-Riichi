@@ -4076,6 +4076,45 @@ namespace riichi {
     bool Game::isFuriten(int player) const {
         return isFuriten(state_, player);
     }
+    std::vector<WaitYakuPreview> Game::waitYakuPreview(int player,
+                                                       bool assumeRiichi) const {
+        if (player < 0 || player >= 4) {
+            throw std::invalid_argument("Invalid player");
+        }
+        const Hand& hand = state_.players[player].hand;
+        if (hand.drawn) {
+            return {};
+        }
+        std::vector<WaitYakuPreview> result;
+        for (int type : waitsFor(state_, player, hand)) {
+            TileId tile = static_cast<TileId>(type * 4);
+            while (tile < type * 4 + 4 &&
+                   std::find(hand.concealed.begin(), hand.concealed.end(), tile) !=
+                       hand.concealed.end()) {
+                ++tile;
+            }
+            if (tile == type * 4 + 4) {
+                result.push_back({type, true});
+                continue;
+            }
+            WinContext context = winContext(state_, player, (player + 1) % 4,
+                                            tile, false);
+            context.riichi |= assumeRiichi;
+            context.doubleRiichi = false;
+            context.ippatsu = false;
+            context.chankan = false;
+            context.lastTile = false;
+            context.heavenlyHand = false;
+            context.earthlyHand = false;
+            context.replacementDraw = false;
+            try {
+                result.push_back({type, !scoreWin(state_, context).eligible});
+            } catch (const std::invalid_argument&) {
+                result.push_back({type, true});
+            }
+        }
+        return result;
+    }
     bool Game::canTsumo(int player) const {
         if (player < 0 || player >= 4 || state_.phase != Phase::Discard ||
             player != state_.currentPlayer || !state_.players[player].hand.drawn) {
@@ -5399,6 +5438,7 @@ namespace riichi {
         }
         state.wins.push_back({winner, source, tsumo, std::move(score), std::move(payments),
                               riichiPotAward, cardBetPotAward, std::move(appliedPao)});
+        state.wins.back().winningTile = tile;
         if (state.mode == GameMode::Saki) {
             state.hasWonHand[winner] = true;
         }
@@ -5495,6 +5535,7 @@ namespace riichi {
                 if (existing.kind == MeldKind::Sequence && !existing.concealed &&
                     current == target) {
                     existing.kind = MeldKind::SequenceQuad;
+                    existing.addedKan = true;
                     existing.tiles.push_back(*command.tile);
                     found = true;
                     break;
@@ -5511,6 +5552,7 @@ namespace riichi {
                     cardTileType(state, command.player, existing.tiles.front()) ==
                         cardTileType(state, command.player, *command.tile)) {
                     existing.kind = MeldKind::Quad;
+                    existing.addedKan = true;
                     existing.tiles.push_back(*command.tile);
                     if (cardAvailable(state, command.player, oohoshiAwaiCard)) {
                         existing.concealed = true;
@@ -5625,6 +5667,9 @@ namespace riichi {
                     outcome.structuralTenpai[player] &&
                     !(cardAvailable(state, player, haoHuiyuCard) &&
                       (!state.haoSuit[player] || haoOwnsDeclaredSuit(state, player)));
+                if (outcome.tenpai[player]) {
+                    outcome.shownWaits[player] = waitsFor(state, player, seat.hand);
+                }
                 if (state.drawReveal->show[player]) {
                     state.visibility.handRevealTo[player] = 0x0f;
                 }
@@ -7706,8 +7751,10 @@ namespace riichi {
                 next.players[c.player].score -= cost;
                 next.cardBetPot += cost;
             }
-            next.players[c.player].pond.push_back({*tile, hand.drawn == tile, faceUp});
-            next.players[c.player].discardHistory.push_back({*tile, hand.drawn == tile, faceUp});
+            Discard discard{*tile, hand.drawn == tile, faceUp};
+            discard.riichiDeclaration = c.action == Action::Riichi;
+            next.players[c.player].pond.push_back(discard);
+            next.players[c.player].discardHistory.push_back(discard);
             next.sawayaExtraTurnTile[c.player].reset();
             size_t discardCount = next.players[c.player].discardHistory.size();
             if (cardAvailable(next, c.player, shishiharaSawayaCard) &&

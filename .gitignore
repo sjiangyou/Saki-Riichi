@@ -3,3 +3,4 @@ build/
 *.md
 !README.md
 *.xlsx
+web/node_modules/

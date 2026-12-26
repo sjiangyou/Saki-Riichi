@@ -106,6 +106,17 @@ int main() {
             check(tile.type == 0);
             check(!tile.red.has_value());
         }
+        GameState upgraded = ankan;
+        Meld& upgradedMeld = upgraded.players[0].hand.melds[0];
+        upgradedMeld.concealed = false;
+        upgradedMeld.sourcePlayer = 3;
+        upgradedMeld.calledTile = upgradedMeld.tiles[2];
+        upgradedMeld.addedKan = true;
+        GameView upgradedGameView = viewFor(upgraded, 1);
+        const MeldView& upgradedView = upgradedGameView.seats[0].melds[0];
+        check(upgradedView.sourceOffset == 3);
+        check(upgradedView.calledIndex == 2);
+        check(upgradedView.addedKan);
         GameState anchan = meldState({0, 4, 8, 12}, MeldKind::SequenceQuad);
         GameView anchanView = viewFor(anchan, 1);
         check(anchanView.seats[0].melds[0].concealed);

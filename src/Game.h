@@ -31,6 +31,10 @@ namespace riichi {
         NineTerminals,
         FourWinds
     };
+    struct WaitYakuPreview {
+        int type;
+        bool noYaku;
+    };
     enum class Action {
         Draw,
         Discard,
@@ -139,6 +143,7 @@ namespace riichi {
         // Winners from one simultaneous resolution share a group. Later Saki
         // effects may settle additional groups without changing dealer rules.
         int winningGroup = 0;
+        TileId winningTile = 0;
     };
     struct HitomiValue {
         int total = 0;
@@ -171,6 +176,8 @@ namespace riichi {
         std::vector<Payment> payments;
         std::array<bool, 4> structuralTenpai{};
         std::array<bool, 4> chombo{};
+        // Only waits for hands counted as shown tenpai are retained publicly.
+        std::array<std::vector<int>, 4> shownWaits{};
     };
     struct ClaimRecord {
         TileId tile;
@@ -645,6 +652,9 @@ namespace riichi {
         std::vector<TileId> legalRiichiDiscards(int player,
                                                const std::string& choice = {}) const;
         bool isFuriten(int player) const;
+        // Evaluate each structural wait as an ordinary ron, without situational yaku.
+        std::vector<WaitYakuPreview> waitYakuPreview(int player,
+                                                     bool assumeRiichi = false) const;
         static void validateIntegrity(const GameState& state);
     };
 } // namespace riichi

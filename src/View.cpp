@@ -216,7 +216,8 @@ namespace riichi {
                 bool canSee = visible(state, discard.tile, viewer, baseline);
                 seat.pond.push_back({canSee ? std::optional<TileFace>(faceOf(discard.tile, rules))
                                            : std::nullopt,
-                                     !discard.faceUp});
+                                     !discard.faceUp, std::nullopt,
+                                     discard.riichiDeclaration, discard.tsumogiri});
             }
             for (const Meld& meld : player.hand.melds) {
                 MeldView shown{meld.kind, meld.concealed, {},
@@ -224,7 +225,7 @@ namespace riichi {
                                meld.sourcePlayer && !meld.concealed
                                    ? std::optional<int>((*meld.sourcePlayer - owner + 4) % 4)
                                    : std::nullopt,
-                               {}};
+                                   {}, meld.addedKan};
                 for (size_t index = 0; index < meld.tiles.size(); ++index) {
                     TileFace face = faceOf(meld.tiles[index], rules);
                     if (meld.concealed) {
@@ -329,7 +330,8 @@ namespace riichi {
                                              : std::nullopt,
                                          viewer != state.reaction->discarder &&
                                              !state.reaction->responses[viewer],
-                                         {}};
+                                         {},
+                                         state.reaction->pendingRiichi};
             if (state.reaction->kind == ReactionKind::Anchan) {
                 if (!state.reaction->kanCommand) {
                     throw std::logic_error("Anchan reaction lacks its declared tiles");
